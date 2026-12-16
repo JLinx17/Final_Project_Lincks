@@ -1,0 +1,1116 @@
+---
+title: "The effects of fuel treatments and wildfire on ponderosa pine forest understory vegetation"
+author: "Janelle Lincks"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    theme: yeti
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: hide
+---
+<style>
+.main-container { max-width: 1600px !important; width: 95%; }
+.main-container table { width: 100%; border-collapse: collapse; margin: 1.2rem 0 2rem; font-size: 0.94em; }
+.main-container table caption { text-align: left; font-weight: 600; color: #243b4a; padding: 0.45rem 0; }
+.main-container table thead th { background: #eaf1f4; border-bottom: 2px solid #8ea4ae; padding: 0.6rem 0.75rem; }
+.main-container table tbody td { border-bottom: 1px solid #dce5e9; padding: 0.5rem 0.75rem; }
+.main-container table tbody tr:nth-child(even) { background: #f6f9fa; }
+.main-container .report-table { overflow-x: auto; margin: 1.25rem 0 2rem; }
+.main-container .report-table table { min-width: 760px; }
+.main-container .report-table td:nth-last-child(-n+3),
+.main-container .report-table th:nth-last-child(-n+3) { white-space: nowrap; }
+.main-container .figure { margin: 1.5rem auto 2.5rem; }
+.main-container h2 { margin-top: 2.5rem; }
+</style>
+
+# Overview
+
+This report analyzes vegetation cover data collected across ponderosa pine (Pinus ponderosa) forests in Heil Valley Ranch in Boulder, Colorado. Plots for this project were established and monitored after fuel reduction treatments were implemented in 2011 and subsequently monitored in 2021, one year after the Calwood fire, and in 2026, six years post-fire. The objective of this research is to assess the impacts of the compounding disturbances of fuel treatments and wildfire on ponderosa pine forest understory vegetation.
+
+Specific research questions addressed in this report include;
+
+1. How do plant community composition, native and non-native species richness and cover in treated and untreated plots in high and low severity areas differ in the final sampling period and in high severity plots across years?
+2. How do species with different life history strategies (perennial, annual, biennial, mixed) differ across management and years in high severity plots and across management and severity in the final sampling period?
+3. What are the successional trajectories of high severity burned treated and untreated plots across the three sampling years?
+4. Which individual native or nonnative species are indicators of treatments alone or treatments interacting with wildfire severity?
+
+The purpose of this report is to provide a brief summary of results and research findings.
+
+# Methods
+
+## Study area and field collection
+
+The study area is in the Colorado Front Range which is located on the easternmost edge of the southern Rocky Mountains and the westernmost edge of the Great Plains in Northern Colorado. Ecosystems along the Front Range are often ecotones characterized by ponderosa pine savannas situated between forests at higher elevations and prairie grasslands at lower elevations. Heil Valley Ranch is a Boulder County Parks and Open Space property located approximately 10.5 miles north of Boulder and adjacent to the Arapaho-Roosevelt National Forest to the west and Highway 36 and private inholdings to the east.
+
+## Field Data Collection
+
+Understory and overstory measurements were taken in .04-ha circular plots in all three sampling years. Four transects radiated from plot center in the cardinal directions (sensu Briggs et al. 2017), along which we recorded overstory and understory cover measurements. We also conducted a complete inventory of all understory species present in the entire 0.04-ha plot. Line Point Intercept (LPI) was used to measure vegetation cover on 100 evenly spaced points on each transect. LPI measurements and plot inventory identified vascular plants to species when possible and otherwise collected information and specimens for later identification or identified plants to genus if further specification was impossible due to the absence of key morphological traits.
+
+## Data Analysis
+
+Data analyses were performed on a subset of 12 plots that were measured consistently across the three sampling years and that contain an even distribution of 6 high severity treated and 6 high severity control plots. A separate analysis used a sub sample containing 19 of the plots measured both pre-fire and one year post-fire along with 5 additional plots established in 2026. These 5 plots were established in low severity, treated units to achieve a balanced sampling design of 6 high severity control and treated plots and 6 low severity control and treated plots for a total of 24 plots in the final sampling period.
+
+Cover values for all data analyses come from both LPI measured cover as well as plot inventory species. Species recorded in the plot inventory but not measured in LPI were assigned a cover value of .25%,the minimum possible cover value on a plot with 400 LPI observation points. Richness analyses include all of the species found in the plot inventory and LPI observations.
+
+RStudio Desktop version 2026 10.1 (Posit Team, 2026) was used for all data visualization and statistical analyses. PERMANOVA tests used the model adonis2 in the vegan package to assess the significance of associations between severity (only for the 24 plot dataset) and management with differences in vegetation communities. Additionally, the 12 plot three period dataset allowed for the assessment of community differences in high severity plots across time. Dispersion diagnostics used betadisper and permutest. The discovery of an interaction in the 24 plot dataset warranted subsequent PERMANOVA testing between groups which had to be adjusted for the effect of multiple comparisons using the Benjamini-Hochberg approach.
+
+NMDS (non-metric multidimensional scaling) was used to visualize differences between plot communities for both datasets. The NMDS was constructed from a Bray-Curtis dissimilarity matrix constructed by metamds in the vegan package using 9,999 permutations. It plots the matrix in 3 dimensions to attain a stress value below .2 for both datasets.
+
+Differences in cover, life history and richness were analyzed using a Generalized Linear Model (GLM) for the 24 plot dataset and a Generalized Mixed Effect Model (GLMM) for the 12 plot dataset to account for repeated measures. Model families were selected according to the distribution of each plot-level response. Richness was modeled as count data so analyses used a Poisson model. Cover was modeled with a Gamma family when all plot-level values were positive and a Tweedie family when zero values were present. All models used a log link. Indicator species analysis (ISA) from the indicspecies package was used to identify species associated with the different treatment groups by calculating fidelity and specificity. Specificity describes how concentrated a species' cover is in one group whereas fidelity describes how consistently the species occurs among plots in that group. The groups for the 24 plot dataset were organized by factors of severity and management and the groups of the 12 plot dataset were organized by management and time period. The significance of indicator values was assessed using a permutation test (9,999 permutations). A Benjamini-Hochberg adjustment was applied to the resulting p-values to correct for multiple comparisons.
+
+# Results
+
+```{r setup, include=FALSE}
+library(knitr)
+opts_chunk$set(echo=FALSE, message=FALSE, warning=FALSE,
+               fig.width=11, fig.height=7.5, dpi=120)
+pkgs <- c("readxl", "dplyr", "tidyr", "stringr", "vegan", "ggplot2",
+          "ggrepel", "tibble", "indicspecies", "glmmTMB", "permute",
+          "grid", "knitr", "multcompView")
+missing <- setdiff(pkgs, rownames(installed.packages()))
+if (length(missing)) stop("Install before knitting: ", paste(missing, collapse=", "))
+invisible(lapply(pkgs, library, character.only=TRUE))
+set.seed(42)
+```
+
+```{r paths, include=FALSE}
+workbook_year3 <- "C:/Users/janel/Desktop/HEIL_UPTODATE_Analysis/Heil Data Analysis/HEIL_ANALYSIS_FILES_112326/HEIL_Mothership_FINAL_ANALYSIS_FILE_112326_V1.xlsx"
+workbook_year1_year2 <- "C:/Users/janel/OneDrive/Heil Valley Ranch Data/Lincks_Heil_Data_Final.xlsx"
+severity_path <- "C:/Users/janel/Desktop/HEIL_UPTODATE_Analysis/Heil Data Analysis/HEIL_ANALYSIS_FILES_112326/Field_BurnSeverity_lookup.xlsx"
+nativity_path <- "C:/Users/janel/Desktop/HEIL_UPTODATE_Analysis/Heil Data Analysis/HEIL_ANALYSIS_FILES_112326/Species_Nativity_Master_v1_112426.xlsx"
+paths <- c(workbook_year3, workbook_year1_year2, severity_path, nativity_path)
+if (!all(file.exists(paths))) stop("Missing: ", paste(paths[!file.exists(paths)], collapse=", "))
+```
+
+```{r data-helpers, include=FALSE}
+norm <- function(x) str_to_upper(str_trim(as.character(x)))
+abiotic <- c("LITTER/DUFF", "ROCK", "SOIL/GRAVEL", "1/10/100 HR FUEL",
+             "1000 HOUR FUEL", "1KINAIR", "NONE", "0", "2PLANT",
+             "DEADSHRUB", "WOODYBASAL", "HERB VEG BASAL", "COARSE FUEL IN AIR")
+is_plant <- function(x) !is.na(x) & x != "" & !x %in% abiotic &
+  !str_detect(x, "LITTER|ROCK|SOIL|FUEL|NONE|PLANT|BASAL|MOSS|LICHEN|2FORB|2GRAM")
+read_spokes <- function(path, sheet, visits) read_excel(path, sheet=sheet) |>
+  transmute(VisitCode=norm(VisitCode), Transect=norm(Transect),
+            SpeciesCode=norm(SpeciesCode), Cover_Top=as.numeric(Cover_Top),
+            Cover_Bottom=as.numeric(Cover_Bottom)) |>
+  filter(VisitCode %in% visits)
+severity <- read_excel(severity_path) |>
+  transmute(PlotCode=norm(PlotCode), SeverityCode=norm(Field_Severity)) |>
+  filter(!is.na(PlotCode), PlotCode != "") |> distinct()
+traits <- read_excel(nativity_path) |>
+  transmute(SpeciesCode=norm(SpeciesCode), Nativity=tolower(trimws(as.character(Nativity))),
+            Genus=trimws(as.character(Genus)), Family=trimws(as.character(Family)),
+            LifeHistory=trimws(as.character(`Life History`)),
+            FunctionalGroup=trimws(as.character(`Functional Group`))) |>
+  filter(!is.na(SpeciesCode), SpeciesCode != "")
+stopifnot(!anyDuplicated(severity$PlotCode), !anyDuplicated(traits$SpeciesCode))
+make_community <- function(spokes, md) {
+  stopifnot(setequal(unique(spokes$VisitCode), md$VisitCode),
+            all(spokes$Transect %in% c("N", "E", "S", "W", "P")),
+            all(replace_na(spokes$Cover_Top, 0) >= 0),
+            all(replace_na(spokes$Cover_Bottom, 0) >= 0))
+  lpi <- spokes |>
+    filter(Transect %in% c("N", "E", "S", "W"), is_plant(SpeciesCode)) |>
+    group_by(VisitCode, SpeciesCode) |>
+    summarise(Hits=sum(replace_na(Cover_Top, 0) + replace_na(Cover_Bottom, 0)),
+              .groups="drop") |>
+    filter(Hits > 0) |>
+    transmute(VisitCode, SpeciesCode, Percent_Cover=Hits/400*100)
+  inv <- spokes |> filter(Transect == "P", is_plant(SpeciesCode)) |>
+    distinct(VisitCode, SpeciesCode)
+  stopifnot(setequal(unique(lpi$VisitCode), md$VisitCode),
+            setequal(unique(inv$VisitCode), md$VisitCode),
+            all(replace_na(spokes$Cover_Top[spokes$Transect == "P"], 0) == 0),
+            all(replace_na(spokes$Cover_Bottom[spokes$Transect == "P"], 0) == 0))
+  inv_only <- anti_join(inv, lpi, by=c("VisitCode", "SpeciesCode"))
+  cover <- bind_rows(lpi, mutate(inv_only, Percent_Cover=0.25))
+  occurrence <- cover |> left_join(select(md, VisitCode, PlotCode), by="VisitCode") |>
+    distinct(PlotCode, SpeciesCode) |> count(SpeciesCode, name="PlotsPresent")
+  keep <- occurrence$SpeciesCode[occurrence$PlotsPresent/n_distinct(md$PlotCode) >= .05]
+  wide <- select(md, VisitCode) |> left_join(
+    cover |> filter(SpeciesCode %in% keep) |>
+      pivot_wider(names_from=SpeciesCode, values_from=Percent_Cover, values_fill=0),
+    by="VisitCode")
+  mat <- as.data.frame(select(wide, -VisitCode)); mat[is.na(mat)] <- 0
+  rownames(mat) <- wide$VisitCode
+  stopifnot(ncol(mat) > 3, identical(rownames(mat), md$VisitCode),
+            all(is.finite(as.matrix(mat))), all(rowSums(mat) > 0))
+  list(matrix=mat, cover=cover)
+}
+native_cover <- function(obj, md) {
+  totals <- obj$cover |> left_join(select(traits, SpeciesCode, Nativity), by="SpeciesCode") |>
+    group_by(VisitCode) |>
+    summarise(NativeCover=sum(Percent_Cover[Nativity == "native"], na.rm=TRUE),
+              NonNativeCover=sum(Percent_Cover[Nativity %in% c("non-native", "nonnative")], na.rm=TRUE),
+              .groups="drop")
+  left_join(select(md, VisitCode), totals, by="VisitCode")
+}
+ordination <- function(obj, md, env) {
+  set.seed(42)
+  ord <- metaMDS(obj$matrix, distance="bray", k=3, trymax=100,
+                 engine="mono", autotransform=TRUE, trace=0)
+  xy <- as.data.frame(scores(ord, display="sites", choices=1:2))
+  xy$VisitCode <- rownames(xy)
+  stopifnot(identical(xy$VisitCode, md$VisitCode), identical(env$VisitCode, md$VisitCode))
+  variables <- names(env)[-1]
+  variables <- variables[vapply(env[variables], function(x)
+    is.numeric(x) && all(is.finite(x)) && length(unique(x)) > 1, logical(1))]
+  fit <- envfit(xy[, c("NMDS1", "NMDS2")], env[, variables, drop=FALSE], permutations=0)
+  arrows <- as.data.frame(scores(fit, display="vectors"))
+  arrows$Variable <- rownames(arrows)
+  lens <- sqrt(arrows$NMDS1^2 + arrows$NMDS2^2)
+  if (length(lens) && max(lens) > 0) {
+    mult <- .35*min(diff(range(xy$NMDS1)), diff(range(xy$NMDS2)))/max(lens)
+    arrows$NMDS1 <- arrows$NMDS1*mult; arrows$NMDS2 <- arrows$NMDS2*mult
+  }
+  species <- as.data.frame(scores(ord, display="species", choices=1:2))
+  species$SpeciesCode <- rownames(species)
+  list(ord=ord, sites=left_join(xy, md, by="VisitCode"), arrows=arrows, species=species)
+}
+matched_distance <- function(mat) metaMDSdist(as.matrix(mat), distance="bray",
+                                               autotransform=TRUE, trace=0)
+fmt_p <- function(x) ifelse(is.na(x), "—", ifelse(x < .001, "<0.001", sprintf("%.3f", x)))
+model_row <- function(model, term) {
+  tab <- as.data.frame(model); i <- match(term, rownames(tab))
+  if (is.na(i) && grepl(":", term, fixed=TRUE))
+    i <- match(paste(rev(strsplit(term, ":", fixed=TRUE)[[1]]), collapse=":"), rownames(tab))
+  if (is.na(i)) stop("PERMANOVA term missing: ", term)
+  tab[i, , drop=FALSE]
+}
+model_text <- function(model, term) {
+  x <- model_row(model, term)
+  sprintf("R² %.3f; F %.3f; p %s", x$R2, x$F, fmt_p(x$`Pr(>F)`))
+}
+disp_p <- function(d, group) {
+  set.seed(42)
+  test <- permutest(betadisper(d, group=group, type="centroid"), permutations=9999)
+  as.data.frame(test$tab)["Groups", "Pr(>F)"]
+}
+```
+
+```{r study-sets, include=FALSE}
+visit6 <- read_excel(workbook_year3, sheet="TBL_MS_Spokes") |>
+  pull(VisitCode) |> norm() |> unique()
+visit6 <- visit6[str_ends(visit6, fixed(".POSTWF2"))]
+spokes6 <- read_spokes(workbook_year3, "TBL_MS_Spokes", visit6)
+md6 <- tibble(VisitCode=sort(unique(spokes6$VisitCode))) |>
+  mutate(PlotCode=str_remove(VisitCode, "\\.POSTWF2$"),
+         SampleUnit=str_split_i(PlotCode, "-", 2),
+         TreatmentStatus=factor(if_else(str_ends(SampleUnit, "T"), "Treatment", "Control"),
+                                levels=c("Control", "Treatment"))) |>
+  left_join(severity, by="PlotCode") |>
+  mutate(True_Severity=factor(case_when(SeverityCode == "HIGH" ~ "High Severity",
+                                         SeverityCode == "LOW" ~ "Low Severity"),
+                              levels=c("Low Severity", "High Severity"))) |>
+  select(VisitCode, PlotCode, TreatmentStatus, True_Severity)
+stopifnot(nrow(md6) == 24, n_distinct(md6$PlotCode) == 24,
+          !anyNA(md6$TreatmentStatus), !anyNA(md6$True_Severity),
+          all(table(md6$True_Severity, md6$TreatmentStatus) == 6),
+          "HEILP-5C-05.POSTWF2" %in% md6$VisitCode)
+community6 <- make_community(spokes6, md6)
+plot_codes <- c("HEIL-1T-01", "HEIL-1T-02", "HEIL-1T-03",
+                "HEILP-5C-01", "HEILP-5C-04", "HEILP-5C-05",
+                "HEILP-7C-01", "HEILP-7C-02", "HEILP-7C-03",
+                "HEILP-7T-02", "HEILP-7T-03", "HEILP-7T-05")
+period_levels <- c("Pre-fire", "One Year Post Fire", "Six Years Post Fire")
+md12 <- bind_rows(
+  tibble(PlotCode=plot_codes,
+         VisitCode=if_else(plot_codes == "HEILP-5C-05",
+                           paste0(plot_codes, ".PRE"), paste0(plot_codes, ".POST")),
+         SamplingYear=1L),
+  tibble(PlotCode=plot_codes, VisitCode=paste0(plot_codes, ".POSTWF"), SamplingYear=2L),
+  tibble(PlotCode=plot_codes, VisitCode=paste0(plot_codes, ".POSTWF2"), SamplingYear=3L)) |>
+  mutate(Period_Label=factor(period_levels[SamplingYear], levels=period_levels),
+         SampleUnit=str_split_i(PlotCode, "-", 2),
+         TreatmentStatus=factor(if_else(str_ends(SampleUnit, "T"), "Treatment", "Control"),
+                                levels=c("Control", "Treatment"))) |>
+  select(VisitCode, PlotCode, SamplingYear, Period_Label, TreatmentStatus) |>
+  arrange(SamplingYear, PlotCode)
+stopifnot(nrow(md12) == 36, n_distinct(md12$PlotCode) == 12,
+          all(table(md12$PlotCode, md12$Period_Label) == 1),
+          all(table(md12$Period_Label, md12$TreatmentStatus) == 6),
+          all(left_join(distinct(md12, PlotCode), severity, by="PlotCode")$SeverityCode == "HIGH"))
+spokes12 <- bind_rows(
+  read_spokes(workbook_year1_year2, "Export_TBL_MS_Spokes1",
+              md12$VisitCode[md12$SamplingYear < 3]),
+  read_spokes(workbook_year3, "TBL_MS_Spokes",
+              md12$VisitCode[md12$SamplingYear == 3]))
+community12 <- make_community(spokes12, md12)
+```
+
+## Species and trait overview
+
+We found 214 total unique species representing 39 genera and 99 families in the high severity plots that were measured across the three periods. In the 24 plots that consisted of the 12 high and low severity plots 191 species unique species representing 128 genera and 47 families were identified in the final sampling period.
+A total of 137 forbs, 41 graminoids, 32 shrubs and 4 trees were found in the 12 high severity plost across the three sampling periods. In the 24 high and low severity plots 110 forbs, 41 graminoids, 33 shrubs and 4 trees were found in the final sampling period. Across the three sampling periods species consisted of 25 annual, 16 biennial, 157 perennial species as well as 16 species that were classified as annual, biennial or perennial that were categorized as short-lived in the analysis. In the final sampling period, there were 12 annual, 15 biennial and 149 perennial species as well as 12 short-lived species.
+
+```{r species-traits, results='asis'}
+scopes <- c(period_levels, "All periods: 12 plots", "Final period: 24 plots")
+scope_codes <- function(a, b) bind_rows(
+  a |> inner_join(select(md12, VisitCode, Period_Label), by="VisitCode") |>
+    transmute(Scope=as.character(Period_Label), SpeciesCode) |> distinct(),
+  a |> transmute(Scope="All periods: 12 plots", SpeciesCode) |> distinct(),
+  b |> transmute(Scope="Final period: 24 plots", SpeciesCode) |> distinct())
+trait_codes <- scope_codes(community12$cover, community6$cover) |>
+  left_join(traits, by="SpeciesCode") |>
+  mutate(across(c(Nativity, Genus, Family, LifeHistory, FunctionalGroup),
+                ~if_else(is.na(.x) | .x == "", "Unclassified", .x)),
+         LifeHistory=if_else(gsub("[^a-z]", "", tolower(LifeHistory)) %in%
+                               c("perennialbiennial", "biennialperennial"),
+                             "Perennial", LifeHistory),
+         Nativity=case_when(Nativity == "native" ~ "Native",
+                            Nativity %in% c("non-native", "nonnative") ~ "Non-native",
+                            TRUE ~ "Unclassified"))
+category_row <- function(column, name) trait_codes |>
+  count(Scope, Category=.data[[column]], name="Count") |>
+  transmute(Scope, Measure=paste(name, Category, sep=": "), Count)
+summary_long <- bind_rows(
+  trait_codes |> group_by(Scope) |>
+    summarise(`Unique taxa`=n_distinct(SpeciesCode),
+              `Genera identified`=n_distinct(Genus[Genus != "Unclassified"]),
+              `Families identified`=n_distinct(Family[Family != "Unclassified"]),
+              .groups="drop") |> pivot_longer(-Scope, names_to="Measure", values_to="Count"),
+  category_row("Nativity", "Nativity"),
+  category_row("FunctionalGroup", "Functional group"),
+  category_row("LifeHistory", "Life history"))
+row_order <- c("Unique taxa", "Genera identified", "Families identified",
+  paste0("Nativity: ", c("Native", "Non-native", "Unclassified")),
+  paste0("Functional group: ", sort(unique(trait_codes$FunctionalGroup))),
+  paste0("Life history: ", sort(unique(trait_codes$LifeHistory))))
+species_traits_table <- summary_long |>
+  complete(Scope=scopes, Measure=row_order, fill=list(Count=0L)) |>
+  mutate(Measure=factor(Measure, levels=row_order), Scope=factor(Scope, levels=scopes)) |>
+  pivot_wider(names_from=Scope, values_from=Count) |>
+  arrange(Measure) |> mutate(Measure=as.character(Measure)) |>
+  select(Measure, all_of(scopes))
+kable(species_traits_table, caption="Species and trait overview across study sets")
+```
+
+```{r response-data, include=FALSE}
+trait_response <- traits |>
+  mutate(Duration_key=gsub("[^a-z]", "", tolower(LifeHistory)),
+         Duration=case_when(
+           Duration_key == "annual" ~ "Annual",
+           Duration_key == "biennial" ~ "Biennial",
+           Duration_key %in% c("perennial", "perennialbiennial", "biennialperennial") ~ "Perennial",
+           Duration_key %in% c("shortlived", "annualbiennial", "annualbiennialperennial") ~ "Mixed short-lived")) |>
+  select(SpeciesCode, Nativity, Duration)
+make_responses <- function(md, obj) {
+  dat <- obj$cover |> left_join(trait_response, by="SpeciesCode")
+  richness <- dat |> group_by(VisitCode) |>
+    summarise(Native_richness=sum(Nativity == "native", na.rm=TRUE),
+              Nonnative_richness=sum(Nativity %in% c("non-native", "nonnative"), na.rm=TRUE),
+              .groups="drop")
+  abundance <- dat |> group_by(VisitCode) |>
+    summarise(Native_cover=sum(Percent_Cover[Nativity == "native"], na.rm=TRUE),
+              Nonnative_cover=sum(Percent_Cover[Nativity %in% c("non-native", "nonnative")], na.rm=TRUE),
+              .groups="drop")
+  out <- md |> left_join(richness, by="VisitCode") |> left_join(abundance, by="VisitCode")
+  stopifnot(!anyNA(out[c(names(richness)[-1], names(abundance)[-1])]))
+  out
+}
+responses6 <- make_responses(md6, community6)
+responses12 <- make_responses(md12, community12)
+primary_responses <- c("Native_richness", "Nonnative_richness", "Native_cover", "Nonnative_cover")
+response_labels <- c(Native_richness="Native richness", Nonnative_richness="Non-native richness",
+                     Native_cover="Native cover", Nonnative_cover="Non-native cover")
+```
+
+```{r statistical-and-letter-helpers, include=FALSE}
+# Models and compact-letter displays use the SAME fitted model in each panel.
+reliable <- function(m) m$fit$convergence == 0 && isTRUE(m$sdr$pdHess)
+fit_outcome <- function(dat, response, repeated=FALSE) {
+  y <- dat[[response]]
+  stopifnot(all(is.finite(y)), all(y >= 0), length(unique(y)) > 1)
+  if (grepl("richness|Richness|Seedlings", response)) stopifnot(all(y == floor(y)))
+  term <- if (repeated) "Period_Label * TreatmentStatus + (1|PlotCode)" else
+    "True_Severity * TreatmentStatus"
+  form <- as.formula(paste(response, "~", term))
+  is_count <- grepl("richness|Richness|Seedlings", response)
+  fam <- if (is_count) poisson(link="log") else if (all(y > 0)) Gamma(link="log") else tweedie(link="log")
+  fit <- glmmTMB(form, data=dat, family=fam)
+  if (!reliable(fit)) fit <- glmmTMB(form, data=dat, family=fam,
+    control=glmmTMBControl(optimizer=optim, optArgs=list(method="BFGS")))
+  if (!reliable(fit)) stop("Unreliable model fit: ", response)
+  if (is_count) {
+    dispersion <- sum(residuals(fit, type="pearson")^2)/df.residual(fit)
+    if (is.finite(dispersion) && dispersion > 1.5) {
+      fit <- glmmTMB(form, data=dat, family=nbinom2(link="log"))
+      if (!reliable(fit)) stop("Unreliable negative-binomial fit: ", response)
+    }
+  }
+  fit
+}
+# Relative-risk/cover-ratio Wald comparisons on the log-link scale.
+cell_tests <- function(fit, grid, form, panel, adjustment="BH") {
+  beta <- fixef(fit)$cond
+  V <- as.matrix(vcov(fit)$cond)[names(beta), names(beta), drop=FALSE]
+  X <- model.matrix(form, grid)[, names(beta), drop=FALSE]
+  pairs <- t(combn(seq_len(nrow(grid)), 2))
+  tests <- bind_rows(lapply(seq_len(nrow(pairs)), function(i) {
+    a <- pairs[i, 1]; b <- pairs[i, 2]; w <- X[b, ] - X[a, ]
+    est <- sum(w * beta); se <- sqrt(drop(t(w) %*% V %*% w))
+    tibble(A=a, B=b, Ratio=exp(est), Low=exp(est-1.96*se),
+           High=exp(est+1.96*se), p=2*pnorm(-abs(est/se)))
+  }))
+  tests$padj <- p.adjust(tests$p, method=adjustment)
+  means <- as.vector(exp(X %*% beta))
+  # Simple keys avoid parsing factor names containing spaces or hyphens.
+  keys <- paste0("G", seq_len(nrow(grid)))
+  pvec <- setNames(tests$padj, paste(keys[tests$A], keys[tests$B], sep="-"))
+  letters <- multcompLetters(pvec, threshold=.05, reversed=FALSE)$Letters
+  grid$Letter <- unname(letters[keys]); grid$Estimate <- means
+  list(grid=grid, tests=mutate(tests, Panel=panel))
+}
+# A letter display is only drawn for fully fitted panels. Identical letters mean
+# the model-based pair was not resolved at BH p < .05, not evidence of equivalence.
+plot_letters <- function(dat, labels, x, title, ylab, nativity=FALSE, ncol=2) {
+  letters <- bind_rows(labels)
+  groups <- c("Panel", x, "TreatmentStatus")
+  peaks <- dat |> group_by(across(all_of(groups))) |>
+    summarise(peak=max(Value), .groups="drop")
+  panel_peaks <- dat |> group_by(Panel) |>
+    summarise(panel_max=max(Value), .groups="drop")
+  placement <- if (nrow(letters)) {
+    letters |> left_join(peaks, by=groups) |>
+      left_join(panel_peaks, by="Panel") |>
+      mutate(label_y=peak+.09*pmax(panel_max, 1))
+  } else {
+    empty_columns <- c("Panel", x, "TreatmentStatus",
+                       if (nativity) c("Nativity", "FunctionalGroup"))
+    dat[0, empty_columns] |>
+      mutate(label_y=numeric(), Letter=character())
+  }
+  p <- ggplot(dat, aes(.data[[x]], Value, fill=TreatmentStatus)) +
+    geom_boxplot(position=position_dodge(width=.75), width=.65,
+                 alpha=.35, outlier.shape=NA) +
+    geom_point(aes(colour=TreatmentStatus),
+               position=position_jitterdodge(jitter.width=.07,
+                                              dodge.width=.75, seed=42), size=2) +
+    geom_text(data=placement,
+      aes(x=.data[[x]], y=label_y, label=Letter, group=TreatmentStatus),
+      position=position_dodge(width=.75), inherit.aes=FALSE,
+      fontface="bold", size=5, colour="#203949") +
+    scale_fill_manual(values=c(Control="#C54A44", Treatment="#3678B3")) +
+    scale_colour_manual(values=c(Control="#C54A44", Treatment="#3678B3")) +
+    scale_y_continuous(expand=expansion(mult=c(.03,.28))) +
+    labs(title=title, x=NULL, y=ylab, fill="Management", colour="Management",
+         caption="Letters compare all displayed groups within a panel (model-based pairwise Wald tests; BH-adjusted p < 0.05). Shared letters do not establish equivalence. No letters = not modeled.") +
+    theme_bw(base_size=14) +
+    theme(legend.position="bottom", plot.title=element_text(face="bold", size=19),
+          plot.caption=element_text(hjust=0), axis.text.x=element_text(angle=18, hjust=1),
+          strip.text=element_text(face="bold"))
+  if (nativity) p + facet_grid(Nativity ~ FunctionalGroup, scales="fixed") else
+    p + facet_wrap(~Panel, ncol=ncol, scales="fixed")
+}
+model_results_table <- function(result, caption) {
+  if (is.null(result) || nrow(result) == 0) {
+    cat("<p><strong>", caption,
+        ":</strong> No group passed the model eligibility and fit checks; no statistical comparisons are reported.</p>\n", sep="")
+    return(invisible(NULL))
+  }
+  tab <- result |> mutate(`Ratio (95% CI)`=sprintf("%.2f (%.2f–%.2f)", Ratio, Low, High),
+                         `Raw p`=fmt_p(p), `BH-adjusted p`=fmt_p(padj)) |>
+    select(Panel, Comparison, `Ratio (95% CI)`, `Raw p`, `BH-adjusted p`)
+  cat('<div class="report-table">\n')
+  cat(kable(tab, format="html", caption=caption, escape=TRUE), sep="\n")
+  cat('\n</div>\n')
+}
+# Only requested management and time contrasts are printed; the letter display
+# additionally compares all six (or four) displayed cells in each panel.
+selected_tests <- function(x, grid, repeated=FALSE) {
+  tab <- x$tests
+  tab$Comparison <- paste(grid$Cell[tab$A], "vs", grid$Cell[tab$B])
+  if (repeated) {
+    adjacent <- grid$Period_Label[tab$A] != grid$Period_Label[tab$B] &
+      grid$TreatmentStatus[tab$A] == grid$TreatmentStatus[tab$B]
+    management <- grid$Period_Label[tab$A] == grid$Period_Label[tab$B] &
+      grid$TreatmentStatus[tab$A] != grid$TreatmentStatus[tab$B]
+    tab <- tab[adjacent | management, ]
+  } else {
+    same_severity <- grid$True_Severity[tab$A] == grid$True_Severity[tab$B]
+    same_management <- grid$TreatmentStatus[tab$A] == grid$TreatmentStatus[tab$B]
+    tab <- tab[same_severity | same_management, ]
+  }
+  tab
+}
+make_grid <- function(md, repeated=FALSE) {
+  if (repeated) {
+    grid <- expand.grid(Period_Label=levels(md$Period_Label),
+                        TreatmentStatus=levels(md$TreatmentStatus))
+    grid$Period_Label <- factor(grid$Period_Label, levels=levels(md$Period_Label))
+    grid$Cell <- paste(grid$Period_Label, grid$TreatmentStatus, sep=" | ")
+  } else {
+    grid <- expand.grid(True_Severity=levels(md$True_Severity),
+                        TreatmentStatus=levels(md$TreatmentStatus))
+    grid$True_Severity <- factor(grid$True_Severity, levels=levels(md$True_Severity))
+    grid$Cell <- paste(grid$True_Severity, grid$TreatmentStatus, sep=" | ")
+  }
+  grid$TreatmentStatus <- factor(grid$TreatmentStatus, levels=levels(md$TreatmentStatus))
+  grid
+}
+run_panels <- function(dat, response, panel, repeated=FALSE, min_positive=2L) {
+  splitter <- if (repeated) c("Period_Label", "TreatmentStatus") else
+    c("True_Severity", "TreatmentStatus")
+  eligible <- dat |> group_by(across(all_of(splitter))) |>
+    summarise(n_positive=sum(.data[[response]] > 0), .groups="drop")
+  expected_cells <- if (repeated) 6L else 4L
+  if (nrow(eligible) != expected_cells ||
+      any(eligible$n_positive < min_positive)) return(NULL)
+  fit <- tryCatch(fit_outcome(dat, response, repeated), error=function(e) e)
+  if (inherits(fit, "error")) return(NULL)
+  grid <- make_grid(dat, repeated)
+  form <- if (repeated) ~Period_Label * TreatmentStatus else
+    ~True_Severity * TreatmentStatus
+  out <- cell_tests(fit, grid, form, panel)
+  list(grid=mutate(out$grid, Panel=panel),
+       tests=selected_tests(out, grid, repeated), fit=fit)
+}
+```
+
+
+
+# 24 Plot Final Sampling Period Data Set
+
+## Native and non-native cover in 2026
+
+```{r primary-cover-models, include=FALSE}
+# Both study sets are ready before either cover analysis is displayed.
+primary6 <- lapply(primary_responses, function(response)
+  run_panels(responses6, response, unname(response_labels[response])))
+names(primary6) <- primary_responses
+primary12 <- lapply(primary_responses, function(response)
+  run_panels(responses12, response, unname(response_labels[response]), repeated=TRUE))
+names(primary12) <- primary_responses
+```
+
+GLMs assess associations between native and non-native cover and richness based on differences in management and severity. Based on the model output, there is no evidence to support significant associations between management and severity and vegetation communities in the final sampling period.
+
+```{r final-cover-results, results='asis'}
+model_results_table(bind_rows(lapply(primary6[c("Native_cover", "Nonnative_cover")], `[[`, "tests")),
+  "2026 estimated cover: management and severity comparisons")
+```
+
+```{r final-cover-boxplot, fig.width=14, fig.height=9, out.width='100%'}
+cover_points6 <- responses6 |>
+  pivot_longer(c(Native_cover,Nonnative_cover), names_to="Response", values_to="Value") |>
+  mutate(Panel=unname(response_labels[Response]))
+cover_letters6 <- bind_rows(lapply(primary6[c("Native_cover", "Nonnative_cover")], `[[`, "grid"))
+print(plot_letters(cover_points6, cover_letters6, "True_Severity",
+  "Estimated cover by fire severity and management", "Estimated cover (%)", ncol=1))
+```
+
+
+
+### Native and non-native richness in 2026
+
+Interactions between management and fire severity are tested for associations with richness; results provide no evidence of an association.
+
+```{r final-richness-results, results='asis'}
+model_results_table(bind_rows(lapply(primary6[c("Native_richness", "Nonnative_richness")], `[[`, "tests")),
+  "2026 species richness: management and severity comparisons")
+```
+
+```{r final-richness-boxplot, fig.width=14, fig.height=9, out.width='100%'}
+rich_points6 <- responses6 |>
+  pivot_longer(c(Native_richness,Nonnative_richness), names_to="Response", values_to="Value") |>
+  mutate(Panel=unname(response_labels[Response]))
+rich_letters6 <- bind_rows(lapply(primary6[c("Native_richness", "Nonnative_richness")], `[[`, "grid"))
+print(plot_letters(rich_points6, rich_letters6, "True_Severity",
+  "Species richness by fire severity and management", "Species per plot", ncol=1))
+```
+
+### Functional-group richness and cover in 2026
+GLMs assess differences in functional groups based on management and severity. The only significant association found was for forb cover where low severity treated and control groups differed from the high severity control group (raw p-value = 0.011, BH p-value = 0.05).
+```{r final-functional-group-inputs, include=FALSE}
+fg_lookup <- traits |>
+  transmute(SpeciesCode, FunctionalGroup=trimws(as.character(FunctionalGroup))) |>
+  mutate(FunctionalGroup=if_else(is.na(FunctionalGroup) | FunctionalGroup == "",
+                                 NA_character_, FunctionalGroup),
+         FunctionalGroup=if_else(tolower(FunctionalGroup) %in% c("tree", "trees"),
+                                 NA_character_, FunctionalGroup))
+make_fg <- function(obj, md, nativity=FALSE) {
+  lookup <- fg_lookup
+  if (nativity) lookup <- lookup |>
+    left_join(select(traits, SpeciesCode, Nativity), by="SpeciesCode") |>
+    mutate(Nativity=case_when(Nativity == "native" ~ "Native",
+      Nativity %in% c("non-native", "nonnative") ~ "Non-native", TRUE ~ NA_character_))
+  groups <- if (nativity) c("FunctionalGroup", "Nativity") else "FunctionalGroup"
+  observed <- obj$cover |> left_join(lookup, by="SpeciesCode") |>
+    filter(!is.na(FunctionalGroup))
+  if (nativity) observed <- filter(observed, !is.na(Nativity))
+  observed <- observed |> group_by(VisitCode, across(all_of(groups))) |>
+    summarise(Richness=n_distinct(SpeciesCode), Cover=sum(Percent_Cover), .groups="drop")
+  cells <- crossing(VisitCode=md$VisitCode,
+                    FunctionalGroup=sort(unique(na.omit(lookup$FunctionalGroup))))
+  if (nativity) cells <- crossing(cells, Nativity=c("Native", "Non-native"))
+  out <- cells |> left_join(observed, by=c("VisitCode", groups)) |>
+    mutate(Richness=replace_na(Richness, 0L), Cover=replace_na(Cover, 0)) |>
+    left_join(md, by="VisitCode")
+  if (nativity) out$Nativity <- factor(out$Nativity, levels=c("Native", "Non-native"))
+  out
+}
+fg_data6 <- make_fg(community6, md6)
+fg_nat6 <- make_fg(community6, md6, nativity=TRUE)
+fg_data12 <- make_fg(community12, md12)
+fg_nat12 <- make_fg(community12, md12, nativity=TRUE)
+# Group-level fits are deliberately skipped for cells with fewer than three
+# positive observations; those boxes remain visible but have no letters.
+fit_trait_panels <- function(dat, response, repeated=FALSE, nativity=FALSE) {
+  if (response == "Cover") dat <- filter(dat,
+    !tolower(trimws(as.character(FunctionalGroup))) %in% c("tree", "trees"))
+  keys <- if (nativity) c("FunctionalGroup", "Nativity") else "FunctionalGroup"
+  pieces <- group_split(group_by(dat, across(all_of(keys))), .keep=TRUE)
+  results <- lapply(pieces, function(piece) {
+    label <- if (nativity) paste(piece$FunctionalGroup[1], piece$Nativity[1], sep=" | ") else
+      piece$FunctionalGroup[1]
+    run_panels(piece, response, label, repeated, min_positive=3L)
+  })
+  results <- Filter(Negate(is.null), results)
+  list(letters=bind_rows(lapply(results, `[[`, "grid")),
+       tests=bind_rows(lapply(results, `[[`, "tests")))
+}
+plot_trait_panels <- function(dat, result, response, repeated=FALSE, nativity=FALSE, title) {
+  if (response == "Cover") dat <- filter(dat,
+    !tolower(trimws(as.character(FunctionalGroup))) %in% c("tree", "trees"))
+  x <- if (repeated) "Period_Label" else "True_Severity"
+  points <- dat |> mutate(Panel=if (nativity)
+    paste(FunctionalGroup, Nativity, sep=" | ") else FunctionalGroup,
+    Value=.data[[response]])
+  marks <- result$letters
+  if (nativity && nrow(marks)) {
+    marks <- marks |>
+      mutate(FunctionalGroup=sub(" \\|.*$", "", Panel),
+             Nativity=factor(sub("^.* \\| ", "", Panel), levels=levels(dat$Nativity)))
+  }
+  plot_letters(points, marks, x, title,
+               if (response == "Richness") "Species per plot" else "Estimated cover (%)",
+               nativity=nativity)
+}
+fg_final_rich <- fit_trait_panels(fg_data6, "Richness")
+fg_final_cover <- fit_trait_panels(fg_data6, "Cover")
+fg_nat_final_rich <- fit_trait_panels(fg_nat6, "Richness", nativity=TRUE)
+fg_nat_final_cover <- fit_trait_panels(fg_nat6, "Cover", nativity=TRUE)
+```
+
+```{r final-functional-group-results, results='asis'}
+model_results_table(fg_final_rich$tests, "2026 functional-group richness: model-based comparisons")
+model_results_table(fg_final_cover$tests, "2026 functional-group cover: model-based comparisons")
+```
+
+```{r final-functional-group-plots, fig.width=14, fig.height=10, out.width='100%', fig.show='hold'}
+print(plot_trait_panels(fg_data6, fg_final_rich, "Richness", title="2026 functional-group richness by severity and management"))
+print(plot_trait_panels(fg_data6, fg_final_cover, "Cover", title="2026 functional-group cover by severity and management"))
+```
+
+### Native and non-native functional groups in 2026
+Characterizing community composition further by describing functional groups in terms of nativity, a significant association was once more found only for forb cover and specifically non-native forb cover in the low severity treated group which was significantly lower than the other groups.
+
+```{r final-functional-group-nativity-results, results='asis'}
+model_results_table(fg_nat_final_rich$tests, "2026 native and non-native functional-group richness: modeled comparisons")
+model_results_table(fg_nat_final_cover$tests, "2026 native and non-native functional-group cover: modeled comparisons")
+```
+
+```{r final-functional-group-nativity-plots, fig.width=17, fig.height=11, out.width='100%', fig.show='hold'}
+print(plot_trait_panels(fg_nat6, fg_nat_final_rich, "Richness", nativity=TRUE,
+  title="2026 native and non-native functional-group richness"))
+print(plot_trait_panels(fg_nat6, fg_nat_final_cover, "Cover", nativity=TRUE,
+  title="2026 native and non-native functional-group cover"))
+```
+
+### Life-history trait cover and richness in 2026
+
+GLM results comparing the vegetation community organized by life history strategy. While the richness of different functional groups did not appear to differ significantly across management and severity, cover values did show evidence of significant associations. Low severity plots showed significant differences based on management across life history strategies. Annual cover was significantly higher in control plots (BH p=0.001), biennial cover was higher in control plots (BH p=0.001), and perennial cover was significantly higher in treated plots (BH p=0.018).
+
+```{r final-life-history-inputs, include=FALSE}
+make_life <- function(obj, md) {
+  observed <- obj$cover |> left_join(trait_response, by="SpeciesCode") |>
+    filter(!is.na(Duration)) |> group_by(VisitCode, Duration) |>
+    summarise(Richness=n_distinct(SpeciesCode), Cover=sum(Percent_Cover), .groups="drop")
+  crossing(VisitCode=md$VisitCode,
+           Duration=c("Annual", "Biennial", "Perennial", "Mixed short-lived")) |>
+    left_join(observed, by=c("VisitCode", "Duration")) |>
+    mutate(Richness=replace_na(Richness, 0L), Cover=replace_na(Cover, 0)) |>
+    left_join(md, by="VisitCode")
+}
+life6 <- make_life(community6, md6)
+life12 <- make_life(community12, md12)
+# Mixed short-lived cover is descriptive only, as in the original report.
+fit_life <- function(dat, repeated=FALSE, response="Richness") {
+  pieces <- group_split(group_by(dat, Duration))
+  out <- lapply(pieces, function(piece) {
+    if (response == "Cover" && piece$Duration[1] == "Mixed short-lived") return(NULL)
+    run_panels(piece, response, paste(piece$Duration[1], tolower(response)),
+               repeated, min_positive=2L)
+  })
+  out <- Filter(Negate(is.null), out)
+  list(letters=bind_rows(lapply(out, `[[`, "grid")),
+       tests=bind_rows(lapply(out, `[[`, "tests")))
+}
+life6_rich <- fit_life(life6, response="Richness")
+life6_cover <- fit_life(life6, response="Cover")
+```
+
+```{r final-life-history-results, results='asis'}
+model_results_table(life6_rich$tests, "2026 life-history richness: modeled comparisons")
+model_results_table(life6_cover$tests, "2026 life-history cover: modeled comparisons")
+```
+
+```{r final-life-history-plots, fig.width=14, fig.height=10, out.width='100%', fig.show='hold'}
+print(plot_letters(mutate(life6, Panel=paste(Duration, "richness"), Value=Richness),
+  life6_rich$letters, "True_Severity", "2026 life-history richness", "Species per plot"))
+print(plot_letters(mutate(life6, Panel=paste(Duration, "cover"), Value=Cover),
+  life6_cover$letters, "True_Severity", "2026 life-history cover", "Estimated cover (%)"))
+```
+
+### Community ordination
+
+A three-dimensional Bray–Curtis dissimilarity matrix of the plant communities at plots in the final sampling period is plotted in ordination space across axes 1 and 2. Descriptive vectors are plotted that include native and non-native cover, live canopy cover, basal area, live trees per hectare and seedling counts.
+
+```{r final-environment, include=FALSE}
+canopy6 <- read_excel(workbook_year3, sheet="TBL_TreeCanopyCover") |>
+  transmute(VisitCode=norm(VisitCode), Status=norm(Status),
+            PercentCover=as.numeric(PercentCover)) |>
+  filter(VisitCode %in% md6$VisitCode) |> group_by(VisitCode) |>
+  summarise(LiveCanopyCover=sum(PercentCover[Status == "L"], na.rm=TRUE),
+            HasRecord=any(!is.na(PercentCover)), .groups="drop")
+trees6 <- read_excel(workbook_year3, sheet="TBL_CenterPlotTreeData") |>
+  transmute(VisitCode=norm(VisitCode), Species=norm(Species),
+            TreeStatus=norm(TreeStatus), DBH=as.numeric(DBH)) |>
+  filter(VisitCode %in% md6$VisitCode)
+live_trees <- filter(trees6, !is.na(Species), Species != "NONE", TreeStatus == "L")
+stopifnot(!anyNA(live_trees$DBH), all(live_trees$DBH > 0),
+          setequal(unique(trees6$VisitCode), md6$VisitCode),
+          setequal(canopy6$VisitCode, md6$VisitCode), all(canopy6$HasRecord))
+plot_ha <- .1*.40468564224 # 0.1 acre; DBH in inches
+tree_metrics <- trees6 |> distinct(VisitCode) |>
+  left_join(live_trees |> group_by(VisitCode) |>
+    summarise(LiveStemCount=n(),
+              LiveBasalArea_m2_ha=sum(pi*(DBH*.0254/2)^2)/plot_ha,
+              .groups="drop"), by="VisitCode") |>
+  mutate(LiveStemCount=replace_na(LiveStemCount, 0L),
+         LiveBasalArea_m2_ha=replace_na(LiveBasalArea_m2_ha, 0),
+         LiveTreesPerHa=LiveStemCount/plot_ha)
+read_seedlings <- function(path, visits, sheet) {
+  x <- read_excel(path, sheet=sheet) |>
+    transmute(VisitCode=norm(VisitCode), Species=norm(Species),
+              TotalCount=as.numeric(TotalCount)) |>
+    filter(VisitCode %in% visits)
+  stopifnot(setequal(unique(x$VisitCode), visits),
+            all(is.finite(x$TotalCount)), all(x$TotalCount >= 0))
+  x |> filter(!is.na(Species), Species != "", Species != "NONE") |>
+    group_by(VisitCode) |> summarise(Seedlings=sum(TotalCount), .groups="drop") |>
+    right_join(tibble(VisitCode=visits), by="VisitCode") |>
+    mutate(Seedlings=replace_na(Seedlings, 0))
+}
+seedlings6 <- read_seedlings(workbook_year3, md6$VisitCode, "TBL_SubPlotTreeSeedling")
+env6 <- native_cover(community6, md6) |>
+  left_join(select(canopy6, -HasRecord), by="VisitCode") |>
+  left_join(tree_metrics, by="VisitCode") |>
+  left_join(seedlings6, by="VisitCode")
+stopifnot(all(vapply(env6[-1], function(x) all(is.finite(x)), logical(1))))
+responses6 <- responses6 |>
+  left_join(select(canopy6, VisitCode, LiveCanopyCover), by="VisitCode") |>
+  left_join(seedlings6, by="VisitCode")
+stopifnot(!anyNA(responses6$LiveCanopyCover), !anyNA(responses6$Seedlings))
+```
+
+```{r final-nmds, fig.width=15, fig.height=11}
+ord6 <- ordination(community6, md6, env6)
+arrow_labels6 <- c(NativeCover="Native cover estimate (%)", NonNativeCover="Non-native cover estimate (%)",
+                   LiveCanopyCover="Live canopy cover (%)",
+                   LiveBasalArea_m2_ha="Live basal area (m²/ha)",
+                   LiveTreesPerHa="Live trees/ha", Seedlings="Seedling count")
+arrows6 <- mutate(ord6$arrows, Label=unname(arrow_labels6[Variable]))
+ranked6 <- names(sort(colSums(community6$matrix), decreasing=TRUE))
+labels6 <- filter(ord6$species, SpeciesCode %in% unique(c(head(ranked6,35),"PIPO","PSME")))
+ggplot(ord6$sites, aes(NMDS1, NMDS2)) +
+  stat_ellipse(aes(fill=True_Severity), geom="polygon", alpha=.15, colour=NA) +
+  geom_point(aes(colour=TreatmentStatus, shape=True_Severity), size=3.5) +
+  geom_segment(data=arrows6, aes(x=0,y=0,xend=NMDS1,yend=NMDS2),
+               inherit.aes=FALSE, colour="blue", arrow=arrow(length=unit(.2,"cm"))) +
+  geom_text_repel(data=arrows6, aes(NMDS1,NMDS2,label=Label),
+                  inherit.aes=FALSE, colour="blue", seed=42, max.overlaps=Inf) +
+  geom_text_repel(data=labels6, aes(NMDS1,NMDS2,label=SpeciesCode),
+                  inherit.aes=FALSE, colour="grey35", fontface="italic",
+                  size=6, seed=42, max.overlaps=Inf) +
+  scale_colour_brewer(name="Management status", palette="Set1") +
+  scale_shape_manual(name="Fire severity", values=c("High Severity"=17,"Low Severity"=16)) +
+  scale_fill_manual(name="Fire severity", values=c("High Severity"="#E7A1A1",
+                                                  "Low Severity"="#9DB8E4")) +
+  guides(colour=guide_legend(order=1,ncol=1),
+         shape=guide_legend(order=2,ncol=1),fill=guide_legend(order=2,ncol=1)) +
+  theme_bw() + theme(legend.position="bottom",legend.box="vertical",
+                     legend.direction="vertical",legend.box.just="left",
+                     plot.title=element_text(size=29),plot.subtitle=element_text(size=21),
+                     axis.title=element_text(size=22),axis.text=element_text(size=17),
+                     legend.title=element_text(size=21),legend.text=element_text(size=19)) +
+  labs(title="Six years post-fire — community ordination",
+       subtitle=paste0("3D NMDS stress = ",round(ord6$ord$stress,3),"; axes 1 and 2 shown"),
+       x="NMDS Axis 1",y="NMDS Axis 2")
+```
+
+### PERMANOVA and dispersion
+
+PERMANOVA results show an association between vegetation community compositional differences and fire severity, however the association between management and community differences does not appear to be significant. The dispersion p-value is also significant for the severity classes indicating results should be interpreted with caution due to unequal multivariate dispersion.
+There was a significant interaction in the overall association between management and severity warranting subsequent testing to evaluate the significance of different group comparisons. The follow-up PERMANOVA reported a significant BH (Benjamini-Hochberg) adjusted p-value in the comparison between different severity classes within the treated plots, however the dispersion p-value is just above the threshold for significance indicating the result should be interpreted with caution.
+The finding of this interaction is consistent with the preceding results that consistently report a trend in the low severity treated plot communities differing from those of other groups.
+
+```{r final-tests}
+d6 <- matched_distance(community6$matrix)
+stopifnot(identical(attr(d6,"Labels"),md6$VisitCode))
+set.seed(42)
+add6 <- adonis2(d6 ~ True_Severity + TreatmentStatus, data=md6,
+                permutations=9999, by="margin")
+set.seed(42)
+int6 <- adonis2(d6 ~ True_Severity*TreatmentStatus, data=md6,
+                permutations=9999, by="margin")
+kable(tibble(Effect=c("Fire severity", "Management after severity", "Severity × management"),
+  Result=c(model_text(add6,"True_Severity"),model_text(add6,"TreatmentStatus"),
+           model_text(int6,"True_Severity:TreatmentStatus"))),
+  caption="2026 community composition: PERMANOVA")
+kable(tibble(Diagnostic=c("Four severity × management groups", "Severity groups",
+                             paste("Management within",levels(md6$True_Severity))),
+  `Dispersion p`=fmt_p(c(disp_p(d6,interaction(md6$True_Severity,md6$TreatmentStatus,drop=TRUE)),
+                         disp_p(d6,md6$True_Severity),
+                         sapply(levels(md6$True_Severity),function(s) {
+                           ix <- which(md6$True_Severity==s)
+                           disp_p(as.dist(as.matrix(d6)[ix,ix,drop=FALSE]),
+                                  droplevels(md6$TreatmentStatus[ix]))
+                         })))),caption="Dispersion permutation p-values (diagnostic)")
+```
+
+```{r final-permanova-follow-up}
+one_test6 <- function(within, level, compare) {
+  ix <- which(md6[[within]]==level)
+  m <- droplevels(as.data.frame(md6[ix,,drop=FALSE]))
+  m$Group <- droplevels(m[[compare]])
+  dd <- as.dist(as.matrix(d6)[ix,ix,drop=FALSE])
+  set.seed(42)
+  fit <- adonis2(dd ~ Group,data=m,permutations=9999,by="terms")
+  term <- model_row(fit,"Group")
+  tibble(Contrast=paste(if(compare=="TreatmentStatus") "Management within" else
+                          "Severity within",level),R2=term$R2,F=term$F,
+         p=term$`Pr(>F)`,Dispersion_p=disp_p(dd,m$Group))
+}
+followup6 <- bind_rows(
+  lapply(levels(md6$True_Severity),function(x) one_test6("True_Severity",x,"TreatmentStatus")),
+  lapply(levels(md6$TreatmentStatus),function(x) one_test6("TreatmentStatus",x,"True_Severity"))) |>
+  mutate(q_BH=p.adjust(p,method="BH"))
+kable(followup6 |> mutate(`R²`=sprintf("%.3f",R2),`Pseudo-F`=sprintf("%.3f",F),
+  `PERMANOVA p`=fmt_p(p),`BH-adjusted p`=fmt_p(q_BH),`Dispersion p`=fmt_p(Dispersion_p)) |>
+  select(Contrast,`R²`,`Pseudo-F`,`PERMANOVA p`,`BH-adjusted p`,`Dispersion p`),
+  caption="2026 follow-up community comparisons (six plots per group; BH adjustment)")
+```
+
+### Live canopy and vegetation
+
+Four exploratory models assess the relationship between live canopy and native and non-native richness and cover. Ratios are per 10 percentage points of live canopy. There appears to be a significant association between non-native cover and live canopy cover however native and non-native richness and native cover do not appear to be significantly associated with live canopy.
+
+```{r canopy-response-table, results='asis'}
+canopy_models6 <- lapply(primary_responses, function(response) {
+  y <- responses6[[response]]
+  f <- as.formula(paste(response, "~ True_Severity + TreatmentStatus + I(LiveCanopyCover/10)"))
+  fam <- if (grepl("richness", response)) poisson(link="log") else
+    if (all(y > 0)) Gamma(link="log") else tweedie(link="log")
+  fit <- glmmTMB(f, data=responses6, family=fam)
+  if (!reliable(fit)) stop("Unreliable canopy fit: ", response)
+  if (grepl("richness", response) &&
+      sum(residuals(fit, type="pearson")^2)/df.residual(fit) > 1.5)
+    fit <- glmmTMB(f, data=responses6, family=nbinom2(link="log"))
+  if (!reliable(fit)) stop("Unreliable canopy fit: ", response)
+  cf <- summary(fit)$coefficients$cond["I(LiveCanopyCover/10)", ]
+  tibble(Response=unname(response_labels[response]),
+         `Ratio per 10 percentage points`=sprintf("%.2f (%.2f–%.2f)",
+           exp(cf["Estimate"]), exp(cf["Estimate"]-1.96*cf["Std. Error"]),
+           exp(cf["Estimate"]+1.96*cf["Std. Error"])),
+         `p-value`=fmt_p(cf["Pr(>|z|)"]))
+})
+cat('<div class="report-table">\n')
+cat(kable(bind_rows(canopy_models6), format="html",
+          caption="2026 canopy associations, adjusted for severity and management"), sep="\n")
+cat('\n</div>\n')
+```
+
+# Three periods: 12 high-severity plots
+
+
+### Native and non-native cover across three sampling years
+
+Our GLMM analyses reveal significant differences in native and non-native cover across time, but do not show evidence of differences based on management status. Specifically, native cover increased significantly in the final sampling period as compared to the pre-fire and one year post-fire periods (both BH p-values=0.001). Non-native cover increased significantly across all years (control pre to one year post-fire=0.036, all other time period comparison BH p-values=0.001).
+
+```{r repeated-cover-results, results='asis'}
+local({
+  tests <- bind_rows(lapply(primary12[c("Native_cover", "Nonnative_cover")], `[[`, "tests"))
+  if (nrow(tests)) {
+    tests$Comparison <- gsub("First period", "Pre-fire", tests$Comparison, fixed=TRUE)
+  }
+  model_results_table(tests,
+    "High-severity estimated cover: management and adjacent-period comparisons")
+})
+```
+
+```{r repeated-cover-boxplot, fig.width=14, fig.height=9, out.width='100%'}
+local({
+  points <- responses12 |>
+    pivot_longer(c(Native_cover, Nonnative_cover),
+                 names_to="Response", values_to="Value") |>
+    mutate(Panel=unname(response_labels[Response]))
+  letters <- bind_rows(lapply(primary12[c("Native_cover", "Nonnative_cover")], `[[`, "grid"))
+  p <- plot_letters(points, letters, "Period_Label",
+    "Native and non-native cover across sampling periods",
+    "Estimated cover (%)", ncol=1) +
+    scale_x_discrete(labels=c("Pre-fire", "1 year post-fire", "6 years post-fire"))
+  print(p)
+})
+```
+
+
+### Native and non-native richness across three sampling years
+Native richness was not associated with management or sampling period. Non-native richness did increase significantly across the sampling years, but did not differ significantly based on management within sampling periods (control pre to one year post-fire BH p=0.002, one pre to six year post-fire BH p=0.001, one to six years post-fire BH p=0.019; treatment pre to on year post BH p=0.02. pre to six years post BH p=0.001, one to six years post BH p=0.024).
+
+```{r repeated-richness-models, include=FALSE}
+# Reuse primary12: it was created in primary-cover-models before the cover section.
+# run_panels() fitted Response ~ Period_Label * TreatmentStatus + (1|PlotCode)
+# with a Poisson log link, or negative binomial if overdispersed.
+richness_time12 <- primary12[c("Native_richness", "Nonnative_richness")]
+if (any(vapply(richness_time12, is.null, logical(1))))
+  stop("A three-period richness GLMM was not reported; inspect its fit before interpreting this figure.")
+richness_tests12 <- bind_rows(lapply(richness_time12, `[[`, "tests")) |>
+  mutate(Comparison=gsub("First period", "Pre-fire", Comparison, fixed=TRUE))
+richness_letters12 <- bind_rows(lapply(richness_time12, `[[`, "grid"))
+```
+
+```{r repeated-richness-results, results='asis'}
+model_results_table(richness_tests12,
+  "High-severity native and non-native richness: management and adjacent-period comparisons")
+```
+
+```{r repeated-richness-boxplot, fig.width=14, fig.height=9, out.width='100%'}
+richness_points12 <- responses12 |>
+  pivot_longer(c(Native_richness, Nonnative_richness),
+               names_to="Response", values_to="Value") |>
+  mutate(Panel=unname(response_labels[Response]))
+print(plot_letters(richness_points12, richness_letters12, "Period_Label",
+  "Native and non-native richness across sampling periods",
+  "Species per plot", ncol=1) +
+  scale_x_discrete(labels=c("Pre-fire", "1 year post-fire", "6 years post-fire")))
+```
+
+
+### Functional-group richness and cover across three sampling years
+Once more trends in richness and cover change across time but no by treatment for functional groups
+Forb richness significantly increased between the pre-fire control plot and the one year post-fire treated and control plots, however the pre-fire treated plot did not differ significantly from the on year post fire treated plot. Forb richness six years post fire was significantly higher than pre-fire, but not significantly different than one year post-fire. Forb cover similarly increased across years but was not associated with management (controls pre-fire to one year post BH p=0.001 and one to six year post-fire BH p=0.015; treatment pre-fire to one year post BH p=.002, one to six years post-fire BH p=0.015).
+
+Graminoid richness decreased significantly between control plots pre-fire to one year post-fire (BH p-value=0.005) and increased from one year post-fire to six years post-fire (BH p-value=0.001). Graminoid richness followed the same trend across years for treated plots (pre-fire to one year BH p-value=0.001, one year post-fire to six years post-fire BH p-value=0.001). Graminoid cover differed significantly across all periods in control plots decreasing between pre-fire and on year post-fire and increasing in comparison to both earlier periods by six years post-fire (pre-fire to one year post BH p=0.004, one to six years post-fire BH p=0.001). Cover did differ between treated and control plots between the pre and one year post-fire periods (BH p=0.002). Treated plots only differed significantly between one year post-fire and six years post-fire (BH p=0.001). 
+
+Shrub/ sub-shrub richness did not differ significantly between treatments and years. Cover increased significantly across control plots (BH p=0.002) and treatment plots (BH p=0.001) between one and six years fire but not significantly differ across other periods or management.
+
+
+```{r repeated-functional-group-models, include=FALSE}
+fg_time_rich <- fit_trait_panels(fg_data12, "Richness", repeated=TRUE)
+fg_time_cover <- fit_trait_panels(fg_data12, "Cover", repeated=TRUE)
+fg_nat_time_rich <- fit_trait_panels(fg_nat12, "Richness", repeated=TRUE, nativity=TRUE)
+fg_nat_time_cover <- fit_trait_panels(fg_nat12, "Cover", repeated=TRUE, nativity=TRUE)
+```
+
+```{r repeated-functional-group-results, results='asis'}
+model_results_table(fg_time_rich$tests, "High-severity functional-group richness: period and management comparisons")
+model_results_table(fg_time_cover$tests, "High-severity functional-group cover: period and management comparisons")
+```
+
+```{r repeated-functional-group-plots, fig.width=14, fig.height=11, out.width='100%', fig.show='hold'}
+print(plot_trait_panels(fg_data12, fg_time_rich, "Richness", repeated=TRUE,
+  title="Functional-group richness across sampling periods"))
+print(plot_trait_panels(fg_data12, fg_time_cover, "Cover", repeated=TRUE,
+  title="Functional-group cover across sampling periods"))
+```
+
+### Native and non-native functional group cover and richness across three years
+Native forb richness did not differ significantly across time or management. Non-native forb richness increased from the pre-fire to the one and six years post-fire period but did not differ significantly between the later periods (BH control p=0.001, BH treatment p=.018). 
+```{r repeated-functional-group-nativity-results, results='asis'}
+model_results_table(fg_nat_time_rich$tests,
+  "High-severity native and non-native functional-group richness: period and management comparisons")
+model_results_table(fg_nat_time_cover$tests,
+  "High-severity native and non-native functional-group cover: period and management comparisons")
+```
+
+```{r repeated-functional-group-nativity, fig.width=17, fig.height=11, out.width='100%', fig.show='hold'}
+print(plot_trait_panels(fg_nat12, fg_nat_time_rich, "Richness", repeated=TRUE, nativity=TRUE,
+  title="Native and non-native functional-group richness across periods"))
+print(plot_trait_panels(fg_nat12, fg_nat_time_cover, "Cover", repeated=TRUE, nativity=TRUE,
+  title="Native and non-native functional-group cover across periods"))
+```
+
+### Life-history trait cover and richness across three years
+
+```{r repeated-life-history-models, include=FALSE}
+life12_rich <- fit_life(life12, repeated=TRUE, response="Richness")
+life12_cover <- fit_life(life12, repeated=TRUE, response="Cover")
+```
+
+```{r repeated-life-history-results, results='asis'}
+model_results_table(life12_rich$tests, "Life-history richness: management and adjacent-period comparisons")
+model_results_table(life12_cover$tests, "Life-history cover: management and adjacent-period comparisons")
+```
+
+```{r repeated-life-history-plots, fig.width=14, fig.height=11, out.width='100%', fig.show='hold'}
+print(plot_letters(mutate(life12, Panel=paste(Duration, "richness"), Value=Richness),
+  life12_rich$letters, "Period_Label", "Life-history richness across sampling periods", "Species per plot"))
+print(plot_letters(mutate(life12, Panel=paste(Duration, "cover"), Value=Cover),
+  life12_cover$letters, "Period_Label", "Life-history cover across sampling periods", "Estimated cover (%)"))
+```
+
+### Community trajectories
+
+An NMDS figure illustrating the results of the Bray-Curtis dissimilarity matrix and displaying trajectory lines between community centroids. Native and non-native cover estimates are drawn as descriptive vectors.
+
+```{r three-period-nmds, fig.width=15, fig.height=11}
+ord12 <- ordination(community12,md12,native_cover(community12,md12))
+paths12 <- ord12$sites |> group_by(TreatmentStatus,SamplingYear,Period_Label) |>
+  summarise(NMDS1=mean(NMDS1),NMDS2=mean(NMDS2),.groups="drop") |>
+  arrange(TreatmentStatus,SamplingYear)
+arrows12 <- mutate(ord12$arrows,Label=recode(Variable,
+  NativeCover="Native cover estimate (%)",NonNativeCover="Non-native cover estimate (%)"))
+chosen12 <- unique(unlist(lapply(period_levels,function(per) {
+  visits <- md12$VisitCode[md12$Period_Label==per]
+  means <- colMeans(community12$matrix[visits,,drop=FALSE]); means <- means[means>0]
+  head(names(sort(means,decreasing=TRUE)),15)
+})))
+labels12 <- filter(ord12$species,SpeciesCode %in% chosen12)
+ggplot(ord12$sites,aes(NMDS1,NMDS2)) +
+  geom_point(aes(colour=TreatmentStatus,shape=Period_Label),alpha=.45,size=3) +
+  geom_path(data=paths12,aes(NMDS1,NMDS2,colour=TreatmentStatus,group=TreatmentStatus),
+            inherit.aes=FALSE,linewidth=1.1) +
+  geom_point(data=paths12,aes(NMDS1,NMDS2,colour=TreatmentStatus,shape=Period_Label),
+             inherit.aes=FALSE,size=4.6) +
+  geom_segment(data=arrows12,aes(x=0,y=0,xend=NMDS1,yend=NMDS2),
+               inherit.aes=FALSE,colour="blue",arrow=arrow(length=unit(.2,"cm"))) +
+  geom_text_repel(data=arrows12,aes(NMDS1,NMDS2,label=Label),
+                  inherit.aes=FALSE,colour="blue",seed=42,max.overlaps=Inf) +
+  geom_text_repel(data=labels12,aes(NMDS1,NMDS2,label=SpeciesCode),
+                  inherit.aes=FALSE,colour="grey35",fontface="italic",
+                  size=6,seed=42,max.overlaps=Inf) +
+  scale_colour_brewer(name="Management status",palette="Set1") +
+  scale_shape_manual(name="Sampling period",values=setNames(c(16,17,15),period_levels)) +
+  guides(colour=guide_legend(order=1,ncol=1),shape=guide_legend(order=2,ncol=1)) +
+  theme_bw() + theme(legend.position="bottom",legend.box="vertical",
+                     legend.direction="vertical",legend.box.just="left",
+                     plot.title=element_text(size=29),plot.subtitle=element_text(size=21),
+                     axis.title=element_text(size=22),axis.text=element_text(size=17),
+                     legend.title=element_text(size=21),legend.text=element_text(size=19)) +
+  labs(title="High-severity community trajectories",
+       subtitle=paste0("3D NMDS stress = ",round(ord12$ord$stress,3),"; axes 1 and 2 shown"),
+       x="NMDS Axis 1",y="NMDS Axis 2")
+```
+
+### Temporal and management community comparisons
+
+The three period plot PERMANOVA tests the association between overall management and vegetation community composition, the within plot period differences i.e. whether community composition changed across the sampling periods, and the possible interaction between management and sampling period i.e. if the effects of management depend on the sampling period. Vegetation communities appear to change significantly across time but significant associations between community changes and management were not found.
+
+```{r three-period-tests}
+md12_test <- md12 |> arrange(PlotCode,SamplingYear) |> mutate(PlotFactor=factor(PlotCode))
+ids <- unique(md12_test$PlotCode)
+rows <- split(seq_len(nrow(md12_test)),md12_test$PlotCode)
+set.seed(42)
+plot_perms <- t(replicate(9999,{
+  sources <- sample(ids);ix <- seq_len(nrow(md12_test))
+  for(j in seq_along(ids)) {
+    dest <- rows[[ids[j]]];src <- rows[[sources[j]]]
+    ix[dest] <- src[match(md12_test$SamplingYear[dest],md12_test$SamplingYear[src])]
+  }
+  ix
+}))
+stopifnot(!anyNA(plot_perms))
+d12 <- matched_distance(community12$matrix[md12_test$VisitCode,,drop=FALSE])
+stopifnot(identical(attr(d12,"Labels"),md12_test$VisitCode))
+overall12 <- adonis2(d12 ~ Period_Label + TreatmentStatus,data=md12_test,
+                     permutations=plot_perms,by="terms")
+exploratory12 <- adonis2(d12 ~ Period_Label + TreatmentStatus + Period_Label:TreatmentStatus,
+                         data=md12_test,permutations=plot_perms,by="terms")
+set.seed(42)
+period12 <- adonis2(d12 ~ PlotFactor + Period_Label,data=md12_test,
+                     permutations=9999,strata=md12_test$PlotCode,by="terms")
+kable(tibble(Test=c("Overall management (adjusted for period)","Within-plot period",
+                    "Management × period"),
+             Result=c(model_text(overall12,"TreatmentStatus"),
+                      model_text(period12,"Period_Label"),
+                      model_text(exploratory12,"Period_Label:TreatmentStatus"))),
+      caption="Three-period community composition: PERMANOVA")
+kable(tibble(Period=period_levels,`Treatment–control dispersion p`=fmt_p(
+  sapply(period_levels,function(per) {
+    ix <- which(md12_test$Period_Label==per)
+    disp_p(as.dist(as.matrix(d12)[ix,ix,drop=FALSE]),
+           droplevels(md12_test$TreatmentStatus[ix]))
+  }))),caption="Treatment–control dispersion within each sampling period")
+```
+
+### Management comparisons within each sampling period
+
+Treated and control plots tested within each period do not appear to differ significantly from one another.
+
+```{r snapshot-permanova}
+snapshot12 <- bind_rows(lapply(period_levels,function(per) {
+  ix <- which(md12_test$Period_Label==per)
+  m <- droplevels(as.data.frame(md12_test[ix,,drop=FALSE]))
+  dd <- as.dist(as.matrix(d12)[ix,ix,drop=FALSE])
+  attr(dd,"Labels") <- m$VisitCode
+  set.seed(42)
+  fit <- adonis2(dd ~ TreatmentStatus,data=m,permutations=9999,by="terms")
+  x <- model_row(fit,"TreatmentStatus")
+  tibble(Period=per,R2=x$R2,F=x$F,p=x$`Pr(>F)`,
+         Dispersion_p=disp_p(dd,m$TreatmentStatus))
+}))
+kable(snapshot12 |> mutate(Summary=sprintf("R² %.3f; F %.3f; p %s; dispersion p %s",
+  R2,F,fmt_p(p),fmt_p(Dispersion_p))) |> select(Period,Summary),
+  caption="Period-specific community comparisons and dispersion")
+```
+
+
+## Indicator species
+
+```{r isa-functions, include=FALSE}
+isa_fit <- function(mat,group,seed) {
+  x <- as.matrix(mat)
+  x <- x[,colSums(x>0)>0,drop=FALSE]
+  stopifnot(nrow(x)==length(group),ncol(x)>0,!anyNA(group),all(table(group)>1))
+  set.seed(seed)
+  fit <- multipatt(x,group,func="IndVal.g",duleg=TRUE,
+                   control=how(nperm=9999))
+  sig <- fit$sign;g <- levels(group)[sig$index]
+  tibble(Species=rownames(sig),Group=g,IndVal=sig$stat,p=sig$p.value,
+         Plots=vapply(seq_len(nrow(sig)),function(i)
+           sum(x[group==g[i],rownames(sig)[i]]>0),integer(1)))
+}
+isa_year6 <- function(obj) {
+  group <- factor(paste(md6$True_Severity,md6$TreatmentStatus,sep=" | "),
+    levels=c("High Severity | Control","High Severity | Treatment",
+             "Low Severity | Control","Low Severity | Treatment"))
+  isa_fit(obj$matrix[md6$VisitCode,,drop=FALSE],group,42) |>
+    mutate(q_BH=p.adjust(p,method="BH"),Set="2026: 24 plots",Period="Final period")
+}
+isa_three <- function(obj) {
+  out <- bind_rows(lapply(seq_along(period_levels),function(j) {
+    m <- filter(md12,Period_Label==period_levels[j]) |> arrange(PlotCode)
+    isa_fit(obj$matrix[m$VisitCode,,drop=FALSE],droplevels(m$TreatmentStatus),42+j) |>
+      mutate(Period=period_levels[j])
+  }))
+  out |> mutate(q_BH=p.adjust(p,method="BH"),Set="Three periods: 12 plots")
+}
+```
+
+```{r isa-comparison, results='asis'}
+isa_all <- bind_rows(isa_year6(community6),isa_three(community12)) |>
+  left_join(select(traits,SpeciesCode,Nativity),by=c("Species"="SpeciesCode"))
+isa_top <- isa_all |> group_by(Set,Period) |>
+  arrange(p,Species,.by_group=TRUE) |> slice_head(n=10) |> ungroup() |>
+  mutate(`Indicator value`=sprintf("%.3f",IndVal),
+         `Raw p`=fmt_p(p),`BH-adjusted p`=fmt_p(q_BH)) |>
+  select(Set,Period,Species,Nativity,Group,`Indicator value`,`Raw p`,`BH-adjusted p`)
+cat('<div class="report-table">\n')
+cat(kable(isa_top,format="html",escape=TRUE,
+  caption="Indicator species: ten smallest raw p-values per study set and period"),sep="\n")
+cat('\n</div>\n')
+```
+
